@@ -149,7 +149,7 @@ $totalCommission = $totalCommission->fetchColumn() ?: 0;
                     </div>
                 </div>
 
-                <div class="alert alert-info">
+                <div class="alert alert-info" data-no-auto-hide>
                     <i class="bi bi-info-circle"></i> <strong>How it works:</strong>
                     <ol class="mb-0 mt-2">
                         <li>Share your referral link with drivers</li>

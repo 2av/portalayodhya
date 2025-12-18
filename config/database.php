@@ -1,9 +1,30 @@
 <?php
 // Database Configuration
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'ayodharefferal_db');
+// Auto-detect environment (local vs live) and use appropriate credentials
+
+// Detect if running locally or on live server
+$host = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
+$isLocal = (
+    strpos($host, 'localhost') !== false ||
+    strpos($host, '127.0.0.1') !== false ||
+    strpos($host, '::1') !== false ||
+    $host === 'localhost' ||
+    (isset($_SERVER['SERVER_ADDR']) && in_array($_SERVER['SERVER_ADDR'], ['127.0.0.1', '::1']))
+);
+
+if ($isLocal) {
+    // Local development database credentials
+    define('DB_HOST', 'localhost');
+    define('DB_USER', 'root');
+    define('DB_PASS', '');
+    define('DB_NAME', 'ayodharefferal_db');
+} else {
+    // Live production database credentials
+    define('DB_HOST', 'localhost');
+    define('DB_USER', 'ayodhyak_dbuser');
+    define('DB_PASS', 'z~zgKQUdu!8e7ub#');
+    define('DB_NAME', 'ayodhyak_ayodharefferal_db');
+}
 
 class Database {
     private static $instance = null;
@@ -61,5 +82,3 @@ function getDB() {
         throw $e;
     }
 }
-?>
-

@@ -57,11 +57,9 @@ if (isAdmin()) {
 }
 ?>
 
-<div class="row mb-4">
-    <div class="col-12">
-        <h2 class="mb-0">Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?>!</h2>
-        <p class="text-muted"><?php echo ucfirst($role); ?> Dashboard</p>
-    </div>
+<div class="page-header">
+    <h2><i class="bi bi-house-door-fill"></i> Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?>!</h2>
+    <p><?php echo ucfirst($role); ?> Dashboard</p>
 </div>
 
 <?php if (isAdmin()): ?>
@@ -126,7 +124,7 @@ if (isAdmin()) {
 
 <?php elseif (isDriver()): ?>
     <!-- Motivational Banner -->
-    <div class="card mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+    <div class="card mb-4" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%); color: white; border: none;">
         <div class="card-body text-center py-4">
             <h3 class="mb-2"><i class="bi bi-star-fill"></i> Keep Driving, Keep Earning!</h3>
             <p class="mb-0" style="font-size: 1.1rem;">Every trip completed is a step closer to your financial goals. Share your referral link and earn even more!</p>
@@ -134,7 +132,7 @@ if (isAdmin()) {
     </div>
 
     <!-- Lifetime Earnings Highlight -->
-    <div class="card mb-4" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border: none;">
+    <div class="card mb-4" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%); border: none;">
         <div class="card-body text-center py-4">
             <h4 class="text-white mb-2"><i class="bi bi-trophy-fill"></i> Lifetime Earnings</h4>
             <h2 class="text-white mb-0" style="font-size: 2.5rem; font-weight: bold;"><?php echo formatCurrency($totalRevenue); ?></h2>
@@ -182,7 +180,7 @@ if (isAdmin()) {
     </div>
 
     <!-- Motivational Quote -->
-    <div class="card mt-3" style="background: #f8f9fa; border-left: 4px solid var(--primary-color);">
+    <div class="card mt-3" style="background: #fef3c7; border-left: 4px solid #d97706;">
         <div class="card-body">
             <blockquote class="mb-0">
                 <p class="mb-2"><i class="bi bi-quote"></i> "Success is not final, failure is not fatal: it is the courage to continue that counts. Every trip you complete and every driver you refer brings you closer to your dreams!"</p>
@@ -193,7 +191,7 @@ if (isAdmin()) {
 
 <?php else: ?>
     <!-- Motivational Banner -->
-    <div class="card mb-4" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border: none;">
+    <div class="card mb-4" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%); color: white; border: none;">
         <div class="card-body text-center py-4">
             <h3 class="mb-2"><i class="bi bi-share-fill"></i> Share More, Earn More!</h3>
             <p class="mb-0" style="font-size: 1.1rem;">Your referral link is your passive income generator. Every driver you refer earns you commission on every trip they complete - for life!</p>
@@ -201,7 +199,7 @@ if (isAdmin()) {
     </div>
 
     <!-- Lifetime Earnings Highlight -->
-    <div class="card mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+    <div class="card mb-4" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%); border: none;">
         <div class="card-body text-center py-4">
             <h4 class="text-white mb-2"><i class="bi bi-trophy-fill"></i> Lifetime Commission Earnings</h4>
             <h2 class="text-white mb-0" style="font-size: 2.5rem; font-weight: bold;"><?php echo formatCurrency($totalCommissions); ?></h2>
@@ -240,7 +238,7 @@ if (isAdmin()) {
     </div>
 
     <!-- Motivational Quote -->
-    <div class="card mt-3" style="background: #f8f9fa; border-left: 4px solid var(--primary-color);">
+    <div class="card mt-3" style="background: #fef3c7; border-left: 4px solid #d97706;">
         <div class="card-body">
             <blockquote class="mb-0">
                 <p class="mb-2"><i class="bi bi-quote"></i> "The best time to plant a tree was 20 years ago. The second best time is now. Start sharing your referral link today and build your passive income stream!"</p>
@@ -351,7 +349,7 @@ if (isAdmin()) {
                     </div>
                 </div>
 
-                <div class="alert alert-info mb-0">
+                <div class="alert alert-info mb-0" data-no-auto-hide>
                     <i class="bi bi-info-circle"></i> <strong>How it works:</strong>
                     <ol class="mb-0 mt-2">
                         <li>Share your referral link with drivers</li>

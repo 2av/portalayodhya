@@ -55,7 +55,7 @@ $totalReferred = count($referredDrivers);
 </div>
 
 <!-- Motivational Message -->
-<div class="alert alert-success mb-4" style="border-left: 4px solid var(--success-color);">
+<div class="alert alert-success mb-4" style="border-left: 4px solid var(--success-color);" data-no-auto-hide>
     <h5 class="alert-heading"><i class="bi bi-rocket-takeoff"></i> Build Your Passive Income!</h5>
     <p class="mb-2"><strong>How it works:</strong></p>
     <ul class="mb-2">

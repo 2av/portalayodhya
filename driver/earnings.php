@@ -54,7 +54,7 @@ $totalEarnings = $totalTripEarnings + $totalReferralEarnings;
 </div>
 
 <!-- Motivational Message -->
-<div class="alert alert-info mb-4" style="border-left: 4px solid var(--primary-color);">
+<div class="alert alert-info mb-4" style="border-left: 4px solid var(--primary-color);" data-no-auto-hide>
     <h5 class="alert-heading"><i class="bi bi-lightbulb"></i> Pro Tip!</h5>
     <p class="mb-0">Did you know? You can earn from both trips AND referrals! Share your referral link with other drivers and earn 2% commission on every trip they complete - for their entire career!</p>
     <hr>

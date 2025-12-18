@@ -89,6 +89,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Refresh driver data
         $driverStmt->execute([$userId]);
         $driver = $driverStmt->fetch();
+    } elseif (isset($_POST['update_location'])) {
+        $latitude = !empty($_POST['latitude']) ? floatval($_POST['latitude']) : null;
+        $longitude = !empty($_POST['longitude']) ? floatval($_POST['longitude']) : null;
+        $address = trim($_POST['address'] ?? '');
+        $preferred_radius = !empty($_POST['preferred_radius_km']) ? floatval($_POST['preferred_radius_km']) : 0;
+        
+        $stmt = $db->prepare("
+            UPDATE drivers 
+            SET latitude = ?, longitude = ?, address = ?, preferred_radius_km = ?, location_updated_at = NOW()
+            WHERE id = ?
+        ");
+        $stmt->execute([$latitude, $longitude, $address, $preferred_radius, $driver['id']]);
+        $success = 'Location and preferred radius updated successfully.';
+        
+        $driverStmt->execute([$userId]);
+        $driver = $driverStmt->fetch();
     } elseif (isset($_POST['update_photos'])) {
         $profileImageData = $_POST['profile_image_data'] ?? '';
         $vehicleImageData = $_POST['vehicle_image_data'] ?? '';
@@ -301,6 +317,69 @@ include '../includes/header.php';
     </div>
 </div>
 
+<!-- Location Update Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-geo-alt-fill"></i> Update Your Location</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Update your current location to receive trip assignments near your area.</p>
+                <form method="POST">
+                    <input type="hidden" name="update_location" value="1">
+                    <div class="mb-3">
+                        <label class="form-label">Select Your Location</label>
+                        <div id="locationMapUpdate" style="width: 100%; height: 350px; border-radius: 10px; border: 2px solid #e2e8f0;"></div>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="getCurrentLocationBtnUpdate">
+                                <i class="bi bi-crosshair"></i> Use My Current Location
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="searchLocationBtnUpdate">
+                                <i class="bi bi-search"></i> Search Location
+                            </button>
+                        </div>
+                        <input type="text" class="form-control mt-2" id="addressUpdate" name="address" 
+                               placeholder="Selected address will appear here" 
+                               value="<?php echo htmlspecialchars($driver['address'] ?? ''); ?>" readonly>
+                        <input type="hidden" id="latitudeUpdate" name="latitude" 
+                               value="<?php echo htmlspecialchars($driver['latitude'] ?? ''); ?>">
+                        <input type="hidden" id="longitudeUpdate" name="longitude" 
+                               value="<?php echo htmlspecialchars($driver['longitude'] ?? ''); ?>">
+                        <small class="text-muted d-block mt-1">
+                            <i class="bi bi-info-circle"></i> Click on the map or use the buttons to set your location
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="preferred_radius_km" class="form-label">
+                            <i class="bi bi-compass"></i> Preferred Pickup Radius (km)
+                        </label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="preferred_radius_km" name="preferred_radius_km" 
+                                   min="0" step="0.5" value="<?php echo htmlspecialchars($driver['preferred_radius_km'] ?? '0'); ?>" 
+                                   placeholder="Enter radius in kilometers">
+                            <span class="input-group-text">km</span>
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-info-circle"></i> 
+                            Maximum distance from your location where you're willing to pick up trips.
+                            <br>
+                            <strong>0 = No limit</strong> (you can take trips from anywhere)
+                            <br>
+                            <strong>Example:</strong> 5 = Only trips within 5 km from your location
+                        </small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Update Location & Radius
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Cropping Modal -->
 <div class="modal fade" id="cropperModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
@@ -411,6 +490,148 @@ document.getElementById('cropperSaveBtn').addEventListener('click', function () 
 
     document.getElementById('hiddenFileInput').value = '';
 });
+</script>
+
+<!-- Leaflet.js (OpenStreetMap) - Free Alternative -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder@1.13.0/dist/Control.Geocoder.css" />
+<script src="https://unpkg.com/leaflet-control-geocoder@1.13.0/dist/Control.Geocoder.js"></script>
+
+<script>
+let mapUpdate, markerUpdate, geocoderUpdate;
+
+function initLocationUpdate() {
+    const locationMapUpdate = document.getElementById('locationMapUpdate');
+    if (!locationMapUpdate || typeof L === 'undefined') return;
+    
+    const currentLat = parseFloat(document.getElementById('latitudeUpdate').value) || 26.7923;
+    const currentLng = parseFloat(document.getElementById('longitudeUpdate').value) || 82.1997;
+    const hasLocation = currentLat !== 26.7923 && currentLng !== 82.1997;
+    
+    // Initialize map
+    mapUpdate = L.map(locationMapUpdate).setView([currentLat, currentLng], hasLocation ? 15 : 12);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(mapUpdate);
+    
+    // Initialize geocoder
+    geocoderUpdate = L.Control.Geocoder.nominatim();
+    
+    // Add search control
+    const searchControl = L.Control.geocoder({
+        geocoder: geocoderUpdate,
+        placeholder: 'Search location...',
+        errorMessage: 'Nothing found.',
+        position: 'topright',
+        defaultMarkGeocode: false
+    }).on('markgeocode', function(e) {
+        const latlng = e.geocode.center;
+        mapUpdate.setView(latlng, 15);
+        placeMarkerUpdate(latlng);
+        document.getElementById('addressUpdate').value = e.geocode.name;
+    }).addTo(mapUpdate);
+    
+    // Place existing marker if location exists
+    if (hasLocation) {
+        placeMarkerUpdate(L.latLng(currentLat, currentLng));
+    }
+    
+    // Add click listener
+    mapUpdate.on('click', function(e) {
+        placeMarkerUpdate(e.latlng);
+        updateAddressFromLatLngUpdate(e.latlng);
+    });
+    
+    // Get current location button
+    document.getElementById('getCurrentLocationBtnUpdate').addEventListener('click', function() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const latlng = L.latLng(position.coords.latitude, position.coords.longitude);
+                    placeMarkerUpdate(latlng);
+                    updateAddressFromLatLngUpdate(latlng);
+                },
+                function(error) {
+                    alert('Unable to get your location. Please select manually on the map.');
+                }
+            );
+        }
+    });
+    
+    // Search location button
+    document.getElementById('searchLocationBtnUpdate').addEventListener('click', function() {
+        const searchQuery = prompt('Enter location to search:');
+        if (searchQuery) {
+            fetch(`<?php echo BASE_URL; ?>api/geocode.php?action=search&q=${encodeURIComponent(searchQuery)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && !data.error && data.length > 0) {
+                        const result = data[0];
+                        const latlng = L.latLng(parseFloat(result.lat), parseFloat(result.lon));
+                        mapUpdate.setView(latlng, 15);
+                        placeMarkerUpdate(latlng);
+                        document.getElementById('addressUpdate').value = result.display_name;
+                    } else {
+                        alert('Location not found. Please try a different search term or select on the map.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                    alert('Error searching location. Please try selecting on the map directly.');
+                });
+        }
+    });
+}
+
+function placeMarkerUpdate(latlng) {
+    if (markerUpdate) {
+        markerUpdate.setLatLng(latlng);
+    } else {
+        markerUpdate = L.marker(latlng, { draggable: true }).addTo(mapUpdate);
+        
+        markerUpdate.on('dragend', function() {
+            updateAddressFromLatLngUpdate(markerUpdate.getLatLng());
+        });
+    }
+    
+    mapUpdate.setView(latlng, mapUpdate.getZoom() > 15 ? mapUpdate.getZoom() : 15);
+    document.getElementById('latitudeUpdate').value = latlng.lat;
+    document.getElementById('longitudeUpdate').value = latlng.lng;
+}
+
+function updateAddressFromLatLngUpdate(latlng) {
+    const addressField = document.getElementById('addressUpdate');
+    addressField.value = 'Loading address...';
+    fetch(`<?php echo BASE_URL; ?>api/geocode.php?action=reverse&lat=${latlng.lat}&lng=${latlng.lng}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.display_name) {
+                addressField.value = data.display_name;
+            } else if (data.error) {
+                addressField.value = `Location: ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
+                console.error('Geocoding error:', data.error);
+            } else {
+                addressField.value = `Location: ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
+            }
+        })
+        .catch(error => {
+            console.error('Geocoding error:', error);
+            addressField.value = `Location: ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
+        });
+}
+
+// Initialize when Leaflet is loaded
+if (typeof L !== 'undefined') {
+    initLocationUpdate();
+} else {
+    window.addEventListener('load', function() {
+        setTimeout(initLocationUpdate, 100);
+    });
+}
 </script>
 
 <?php include '../includes/footer.php'; ?>
