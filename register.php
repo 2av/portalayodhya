@@ -684,7 +684,7 @@ include 'includes/header.php';
                 roleBenefit.classList.add('benefit-box', 'success');
                 roleBenefit.innerHTML =
                     '<strong><i class="bi bi-trophy-fill"></i> Driver / Malik benefit:</strong> You have your own vehicle. You will get trip assignments, complete rides and earn ' +
-                    '<strong>88% of the fare</strong> from trips, plus <strong>2% referral commission</strong> when you refer other drivers.';
+                    '<strong>90% of the fare</strong> from trips, plus <strong>2% referral commission</strong> when you refer other drivers.';
             } else {
                 roleBenefit.classList.remove('success');
                 roleBenefit.classList.add('benefit-box');

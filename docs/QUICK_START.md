@@ -50,9 +50,9 @@
 ## Commission Breakdown
 
 For a ₹1000 trip:
-- **Admin**: ₹100 (10%)
+- **Admin**: ₹80 (8%) - Note: 2% referral commission is deducted from admin's 10%
 - **Referrer**: ₹20 (2%)
-- **Driver**: ₹880 (88%)
+- **Driver**: ₹900 (90%)
 
 ## User Roles
 

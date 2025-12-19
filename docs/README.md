@@ -22,9 +22,9 @@ A comprehensive PHP-based Driver, Referral, Trip, and Commission Management Syst
 - Fare approval system with audit trail
 
 ### 💰 Commission System
-- **Admin Commission**: 10% of fare
+- **Admin Commission**: 8% of fare (2% referral commission is deducted from admin's 10%)
 - **Referral Commission**: 2% of fare
-- **Driver Payout**: Remaining amount (88%)
+- **Driver Payout**: Remaining amount (90%)
 - Automatic calculation upon fare approval
 - Complete transaction history
 
@@ -114,15 +114,15 @@ Ensure the following directories are writable (if needed):
 
 When a trip fare is approved:
 
-1. **Admin Commission** = 10% of fare
+1. **Admin Commission** = 8% of fare (2% referral commission is deducted from admin's 10%)
 2. **Referral Commission** = 2% of fare (if driver has a referrer)
 3. **Driver Payout** = Fare - Admin Commission - Referral Commission
 
 Example:
 - Fare: ₹1000
-- Admin: ₹100 (10%)
+- Admin: ₹80 (8%)
 - Referrer: ₹20 (2%)
-- Driver: ₹880 (88%)
+- Driver: ₹900 (90%)
 
 ## System Workflow
 

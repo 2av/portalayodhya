@@ -12,7 +12,9 @@ ini_set('display_errors', 1);
 date_default_timezone_set('Asia/Kolkata');
 
 // Commission percentages
-define('ADMIN_COMMISSION_PERCENT', 10);
+// Note: REFERRAL_COMMISSION_PERCENT (2%) is deducted from ADMIN_COMMISSION_PERCENT
+// So Admin gets 8% (10% - 2%), Referrer gets 2%, Driver gets 90%
+define('ADMIN_COMMISSION_PERCENT', 8);
 define('REFERRAL_COMMISSION_PERCENT', 2);
 
 // Using OpenStreetMap with Leaflet.js (Free alternative to Google Maps)
@@ -95,6 +97,9 @@ function requireAdmin() {
 }
 
 function formatCurrency($amount) {
+    // Handle null, empty, or invalid values
+    $amount = $amount ?? 0;
+    $amount = is_numeric($amount) ? floatval($amount) : 0;
     return '₹' . number_format($amount, 2);
 }
 
