@@ -1,6 +1,22 @@
 <?php
 // Application Configuration
 if (session_status() === PHP_SESSION_NONE) {
+    // Configure session to not expire until manual logout
+    // Set session cookie lifetime to 1 year (31536000 seconds)
+    // This makes the session persist for 1 year or until browser cookie is cleared
+    session_set_cookie_params([
+        'lifetime' => 31536000, // 1 year in seconds
+        'path' => '/',
+        'domain' => '',
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+    
+    // Set session garbage collection max lifetime to 1 year
+    ini_set('session.gc_maxlifetime', 31536000);
+    ini_set('session.use_strict_mode', 1);
+    
     session_start();
 }
 
@@ -13,9 +29,10 @@ date_default_timezone_set('Asia/Kolkata');
 
 // Commission percentages
 // Note: REFERRAL_COMMISSION_PERCENT (2%) is deducted from ADMIN_COMMISSION_PERCENT
-// So Admin gets 8% (10% - 2%), Referrer gets 2%, Driver gets 90%
+// So Admin gets 8% (10% - 2%), Direct Referrer gets 2%, Second Level Referrer gets 1%, Driver gets 89%
 define('ADMIN_COMMISSION_PERCENT', 8);
-define('REFERRAL_COMMISSION_PERCENT', 2);
+define('REFERRAL_COMMISSION_PERCENT', 2); // Direct referral commission (first level)
+define('SECOND_LEVEL_REFERRAL_COMMISSION_PERCENT', 1); // Referral to referral commission (second level)
 
 // Using OpenStreetMap with Leaflet.js (Free alternative to Google Maps)
 // No API key required!

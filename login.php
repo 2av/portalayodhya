@@ -52,14 +52,14 @@ try {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$dbError) {
-    $username = $_POST['username'] ?? '';
+    $phone = trim($_POST['phone'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if ($username && $password) {
+    if ($phone && $password) {
         try {
             $db = getDB();
-            $stmt = $db->prepare("SELECT * FROM users WHERE username = ? AND is_active = 1");
-            $stmt->execute([$username]);
+            $stmt = $db->prepare("SELECT * FROM users WHERE phone = ? AND is_active = 1");
+            $stmt->execute([$phone]);
             $user = $stmt->fetch();
 
             if ($user) {
@@ -74,19 +74,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$dbError) {
                         header('Location: ' . BASE_URL . 'index.php');
                         exit;
                     } else {
-                        $error = 'Your account is inactive. Please contact administrator.';
+                        $error = 'आपका अकाउंट निष्क्रिय है। कृपया प्रशासक से संपर्क करें।';
                     }
                 } else {
-                    $error = 'Invalid username or password';
+                    $error = 'गलत मोबाइल नंबर या पासवर्ड';
                 }
             } else {
-                $error = 'Invalid username or password';
+                $error = 'गलत मोबाइल नंबर या पासवर्ड';
             }
         } catch (Exception $e) {
             $error = 'Database error: ' . $e->getMessage();
         }
     } else {
-        $error = 'Please enter both username and password';
+        $error = 'कृपया मोबाइल नंबर और पासवर्ड दोनों डालें';
     }
 }
 
@@ -233,7 +233,7 @@ if (!function_exists('isLoggedIn')) {
     }
     .form-group-icon i {
         position: absolute;
-        left: 15px;
+        left: 8px;
         top: 50%;
         transform: translateY(-50%);
             color: #d97706;
@@ -242,6 +242,31 @@ if (!function_exists('isLoggedIn')) {
     }
     .form-group-icon input {
         padding-left: 45px !important;
+    }
+    .form-group-icon.password-field {
+        position: relative;
+    }
+    .form-group-icon.password-field input {
+        padding-right: 45px !important;
+    }
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #64748b;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 3;
+        transition: color 0.3s ease;
+    }
+    .password-toggle:hover {
+        color: #d97706;
+    }
+    .password-toggle:focus {
+        outline: none;
     }
     .form-label {
         font-weight: 600;
@@ -255,6 +280,23 @@ if (!function_exists('isLoggedIn')) {
         padding: 12px 15px;
         transition: all 0.3s ease;
         font-size: 0.95rem;
+        color: #334155;
+    }
+    .form-control::placeholder {
+        color: #94a3b8;
+        opacity: 0.7;
+    }
+    .form-control::-webkit-input-placeholder {
+        color: #94a3b8;
+        opacity: 0.7;
+    }
+    .form-control::-moz-placeholder {
+        color: #94a3b8;
+        opacity: 0.7;
+    }
+    .form-control:-ms-input-placeholder {
+        color: #94a3b8;
+        opacity: 0.7;
     }
     .form-control:focus {
             border-color: #d97706;
@@ -331,12 +373,10 @@ if (!function_exists('isLoggedIn')) {
             <div class="col-md-6 col-lg-5 col-xl-4">
                 <div class="login-card">
                     <div class="login-header">
-                        <div class="icon-wrapper">
-                            <i class="bi bi-geo-alt-fill"></i>
-                        </div>
-                        <h2>Ayodhya Kashi Yatra</h2>
-                        <p>Yatra Trip & Referral Management Portal</p>
-                        <small>portal.ayodhyakashiyatra.com</small>
+                       
+                        <h2>अयोध्या काशी यात्रा</h2>
+                        <p>यात्रा सफर और रेफरल प्रबंधन पोर्टल</p>
+                        
                     </div>
                     <div class="card-body p-4 p-md-5">
                         <?php if ($error): ?>
@@ -364,40 +404,43 @@ if (!function_exists('isLoggedIn')) {
 
                         <form method="POST"<?php echo $dbError ? ' style="opacity: 0.5; pointer-events: none;"' : ''; ?>>
                             <div class="mb-4">
-                                <label for="username" class="form-label">
-                                    <i class="bi bi-person"></i> Username
+                                <label for="phone" class="form-label">
+                                    <i class="bi bi-phone"></i> मोबाइल नंबर
                                 </label>
                                 <div class="form-group-icon">
-                                    <i class="bi bi-person-fill"></i>
-                                    <input type="text" class="form-control" id="username" name="username" 
-                                           required autofocus placeholder="Enter your username"<?php echo $dbError ? ' disabled' : ''; ?>>
+                                    <i class="bi bi-telephone-fill"></i>
+                                    <input type="tel" class="form-control" id="phone" name="phone" 
+                                           required autofocus placeholder="अपना मोबाइल नंबर डालें"<?php echo $dbError ? ' disabled' : ''; ?>>
                                 </div>
                             </div>
                             <div class="mb-4">
                                 <label for="password" class="form-label">
-                                    <i class="bi bi-lock"></i> Password
+                                    <i class="bi bi-lock"></i> पासवर्ड
                                 </label>
-                                <div class="form-group-icon">
+                                <div class="form-group-icon password-field">
                                     <i class="bi bi-shield-lock-fill"></i>
                                     <input type="password" class="form-control" id="password" name="password" 
-                                           required placeholder="Enter your password"<?php echo $dbError ? ' disabled' : ''; ?>>
+                                           required placeholder="अपना पासवर्ड डालें"<?php echo $dbError ? ' disabled' : ''; ?>>
+                                    <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">
+                                        <i class="bi bi-eye" id="eyeIcon"></i>
+                                    </button>
                                 </div>
                             </div>
                             <button type="submit" class="btn btn-login w-100"<?php echo $dbError ? ' disabled' : ''; ?>>
-                                <i class="bi bi-box-arrow-in-right"></i> Sign In
+                                <i class="bi bi-box-arrow-in-right"></i> लॉगिन करें
                             </button>
                         </form>
 
                         <div class="login-footer">
                             <p class="mb-2">
-                                Don't have an account? 
+                                अकाउंट नहीं है? 
                                 <a href="<?php echo BASE_URL; ?>register.php" class="register-link">
-                                    <i class="bi bi-person-plus"></i> Register here
+                                    <i class="bi bi-person-plus"></i> यहाँ रजिस्टर करें
                                 </a>
                             </p>
                             <p class="mb-0">
                                 <a href="<?php echo BASE_URL; ?>forgot_password.php" class="forgot-link">
-                                    <i class="bi bi-key"></i> Forgot Password?
+                                    <i class="bi bi-key"></i> पासवर्ड भूल गए?
                                 </a>
                             </p>
                         </div>
@@ -407,6 +450,29 @@ if (!function_exists('isLoggedIn')) {
         </div>
     </div>
 </div>
+
+<script>
+    // Password visibility toggle
+    (function() {
+        const passwordInput = document.getElementById('password');
+        const toggleButton = document.getElementById('togglePassword');
+        const eyeIcon = document.getElementById('eyeIcon');
+        
+        if (passwordInput && toggleButton && eyeIcon) {
+            toggleButton.addEventListener('click', function() {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    eyeIcon.classList.remove('bi-eye');
+                    eyeIcon.classList.add('bi-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    eyeIcon.classList.remove('bi-eye-slash');
+                    eyeIcon.classList.add('bi-eye');
+                }
+            });
+        }
+    })();
+</script>
 
 <?php 
 if (function_exists('isLoggedIn')) {
